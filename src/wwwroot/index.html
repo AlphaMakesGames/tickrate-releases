@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111110">
+  <title>TickRate</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23de9259'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=6.3">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('tickrate-theme');
+        if (saved === 'light') {
+          document.documentElement.classList.remove('dark');
+        } else {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-header">
+      <div class="top-header-inner">
+        <div class="top-left">
+          <button type="button" class="brand-btn" onclick="app.switchView('projectsView')" title="TickRate Home">
+            <span class="brand-wordmark">tickrate</span>
+            <span class="brand-accent font-mono-num">′</span>
+          </button>
+
+          <nav class="top-icon-nav" aria-label="Main Navigation">
+            <button type="button" class="top-icon-btn active" data-view="projectsView" onclick="app.switchView('projectsView')" data-tip="Projects" aria-label="Projects">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            </button>
+            <button type="button" class="top-icon-btn" data-view="friendsView" onclick="app.switchView('friendsView')" data-tip="Leaderboard" aria-label="Leaderboard">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            </button>
+            <button type="button" class="top-icon-btn" data-view="globalStatsView" onclick="app.switchView('globalStatsView')" data-tip="Stats" aria-label="Stats">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+            </button>
+            <button type="button" class="top-icon-btn" data-view="publicProfileView" onclick="app.openPublicProfile('self')" data-tip="Profile" aria-label="Profile">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+            </button>
+            <button type="button" class="top-icon-btn" data-view="appRulesView" onclick="app.switchView('appRulesView')" data-tip="App Rules" aria-label="App Rules">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="21" y2="21"/><line x1="4" x2="20" y1="14" y2="14"/><line x1="4" x2="20" y1="7" y2="7"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="14" r="2"/><circle cx="10" cy="21" r="1.5"/></svg>
+            </button>
+            <button type="button" class="top-icon-btn" data-view="settingsView" onclick="app.switchView('settingsView')" data-tip="Settings" aria-label="Settings">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+          </nav>
+        </div>
+
+        <div class="live-pill" id="liveStatusPill">
+          <span class="status-dot" id="liveStatusDot"></span>
+          <span class="live-pill-headline" id="liveStatusHeadline">Idle</span>
+          <span class="live-pill-sub font-mono-num" id="liveStatusSubline"></span>
+          <div class="status-actions">
+            <button type="button" class="live-mini-btn" id="pauseResumeBtn" title="Pause / Resume tracking" aria-label="Pause or resume tracking">
+              <span id="pauseResumeIcon">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              </span>
+            </button>
+            <div class="pause-dropdown" id="pauseDropdown" style="display: none;">
+              <button type="button" class="dropdown-item" onclick="app.pauseTracking(15)">Pause 15 minutes</button>
+              <button type="button" class="dropdown-item" onclick="app.pauseTracking(60)">Pause 1 hour</button>
+              <button type="button" class="dropdown-item" onclick="app.pauseTracking(0)">Pause until resumed</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="top-right">
+          <button type="button" class="top-icon-btn top-theme-btn" id="themeToggleBtn" onclick="app.toggleTheme()" data-tip="Theme" aria-label="Switch theme">
+            <span id="themeToggleIcon">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            </span>
+          </button>
+
+          <button type="button" class="top-user-pill" onclick="app.openPublicProfile('self')" title="Open public profile">
+            <span class="top-user-avatar" id="headerAvatarInitial">D</span>
+            <span class="top-username" id="headerUsername">dev</span>
+            <span id="headerEquippedTag"></span>
+            <span id="headerMilestoneBadge"></span>
+            <span class="mt-level-chip" id="headerDevLevel" title="Level (+1 every 5 hours)">1</span>
+            <span class="top-xp-mini"><span class="mt-xp-mini-fill" id="headerXpFill"></span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-canvas">
+      <div class="canvas-inner">
+
+        <div class="update-banner" id="updateBanner" style="display: none;">
+          <div class="update-banner-left">
+            <span class="update-banner-dot"></span>
+            <div class="update-banner-text">
+              <strong id="updateBannerTitle">TickRate update available</strong>
+              <span class="update-banner-sub font-mono-num" id="updateBannerSub"></span>
+            </div>
+          </div>
+          <div class="update-banner-actions">
+            <button type="button" class="btn-bare btn-sm" id="updateDismissBtn" onclick="app.dismissUpdateBanner()">Later</button>
+            <button type="button" class="btn-ink btn-sm" id="updateInstallBtn" onclick="app.installUpdate()">Update &amp; restart</button>
+          </div>
+        </div>
+
+        <section id="projectsView" class="view-panel active">
+          <header class="page-header">
+            <div>
+              <p class="page-eyebrow font-mono-num" id="projectsTodayMeta">Tracked automatically</p>
+              <h1 class="page-title font-display">Projects</h1>
+            </div>
+            <div class="page-header-actions">
+              <div class="search-field">
+                <svg viewBox="0 0 24 24" width="13.5" height="13.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="text" id="projectSearchInput" placeholder="Search…" oninput="app.filterProjects()">
+              </div>
+              <button type="button" class="btn-quiet btn-icon-only" onclick="app.refreshProjects()" title="Refresh">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+              </button>
+            </div>
+          </header>
+
+          <div class="underline-tabs-bar">
+            <div class="underline-tabs">
+              <button type="button" class="u-tab active" data-filter="all" onclick="app.setProjectFilter('all')">All</button>
+              <button type="button" class="u-tab" data-filter="active" onclick="app.setProjectFilter('active')">Active</button>
+              <button type="button" class="u-tab" data-filter="pinned" onclick="app.setProjectFilter('pinned')">Pinned</button>
+              <button type="button" class="u-tab" data-filter="archived" onclick="app.setProjectFilter('archived')">Archived</button>
+            </div>
+            <div class="sort-wrap">
+              <select id="projectSortSelect" class="sort-select" onchange="app.sortProjects()" title="Sort projects">
+                <option value="lastWorked">Last worked</option>
+                <option value="mostTime">Most hours</option>
+                <option value="name">Name (A–Z)</option>
+                <option value="created">Recently added</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="editorial-section">
+            <div class="editorial-section-head">
+              <div class="editorial-section-title">
+                <span class="section-dot" style="background-color: var(--cat-unity);"></span>
+                <span>Game Projects</span>
+                <span class="section-count font-mono-num" id="gameProjectsCount">0</span>
+              </div>
+              <span class="section-meta font-mono-num">Unity · Unreal · Godot · GameMaker</span>
+            </div>
+            <div class="projects-list" id="projectsGrid"></div>
+          </div>
+
+          <div id="creativeStudioSection" class="editorial-section">
+            <div class="editorial-section-head">
+              <div class="editorial-section-title">
+                <span class="section-dot" style="background-color: var(--cat-art);"></span>
+                <span>Creative Studio</span>
+                <span class="section-count font-mono-num" id="creativeAppsCount">0</span>
+              </div>
+              <span class="section-meta font-mono-num">Standalone apps</span>
+            </div>
+            <div class="creative-list" id="creativeStudioGrid"></div>
+          </div>
+        </section>
+
+        <section id="projectAnalyticsView" class="view-panel">
+          <div class="breadcrumb-bar">
+            <button type="button" class="btn-bare" onclick="app.switchView('projectsView')">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              <span>Back</span>
+            </button>
+            <div id="projectDetailActions" class="detail-top-actions"></div>
+          </div>
+
+          <div class="project-detail-header" id="projectDetailHeader"></div>
+
+          <div class="kpi-strip">
+            <div class="kpi-item">
+              <div class="kpi-label">Total time</div>
+              <div class="kpi-value font-mono-num" id="kpiTotalTime">0h 00m</div>
+              <div class="kpi-sub" id="kpiTotalSessions">0 sessions</div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-label">Avg session</div>
+              <div class="kpi-value font-mono-num" id="kpiAvgSession">0m</div>
+              <div class="kpi-sub">Active duration</div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-label">Project streak</div>
+              <div class="kpi-value font-mono-num" id="kpiStreak">0d</div>
+              <div class="kpi-sub" id="kpiLongestStreak">Best: 0d</div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-label">Top tool</div>
+              <div class="kpi-value kpi-value-accent" id="kpiTopTool">None</div>
+              <div class="kpi-sub">Most used companion</div>
+            </div>
+          </div>
+
+          <div class="analytics-two-col">
+            <div class="surface-panel panel-padded">
+              <div class="panel-head">
+                <h2 class="panel-title">Role breakdown</h2>
+                <span class="panel-meta font-mono-num">By discipline</span>
+              </div>
+              <div class="doughnut-container">
+                <canvas id="categoryDoughnutChart"></canvas>
+              </div>
+              <div class="breakdown-list" id="categoryBreakdownList"></div>
+            </div>
+
+            <div class="surface-panel panel-padded">
+              <div class="panel-head">
+                <h2 class="panel-title">Hourly rhythm</h2>
+                <span class="panel-meta font-mono-num">0h – 23h</span>
+              </div>
+              <div class="bar-chart-container">
+                <canvas id="hourlyBarChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="surface-panel panel-padded section-gap">
+            <div class="panel-head">
+              <h2 class="panel-title">Sessions</h2>
+              <span class="panel-meta font-mono-num">History &amp; trimmer</span>
+            </div>
+            <div class="table-container">
+              <table class="data-table" id="sessionsTable">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Time range</th>
+                    <th>Duration</th>
+                    <th>Breakdown</th>
+                    <th>Note</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="sessionsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="globalStatsView" class="view-panel">
+          <header class="page-header">
+            <div>
+              <p class="page-eyebrow font-mono-num">All-time overview</p>
+              <h1 class="page-title font-display">Stats</h1>
+            </div>
+          </header>
+
+          <div class="kpi-strip">
+            <div class="kpi-item">
+              <div class="kpi-label">Lifetime time</div>
+              <div class="kpi-value kpi-value-accent font-mono-num" id="globalLifetimeHours">0h</div>
+              <div class="kpi-sub" id="globalTotalSessions">0 sessions</div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-label">Level</div>
+              <div class="kpi-value font-mono-num" id="globalDevLevel">1</div>
+              <div class="kpi-sub" id="globalLevelProgress">+1 level every 5h</div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-label">Streak</div>
+              <div class="kpi-value font-mono-num" id="globalCurrentStreak">0d</div>
+              <div class="kpi-sub" id="globalActiveDays">0 days · best 0d</div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-label">Peak day</div>
+              <div class="kpi-value" id="globalPeakDay">None</div>
+              <div class="kpi-sub" id="globalTotalProjects">0 projects tracked</div>
+            </div>
+          </div>
+
+          <div class="surface-panel panel-padded">
+            <div class="panel-head">
+              <h2 class="panel-title">365-day activity</h2>
+              <div class="heatmap-legend font-mono-num">
+                <span>Less</span>
+                <div class="legend-box level-0"></div>
+                <div class="legend-box level-1"></div>
+                <div class="legend-box level-2"></div>
+                <div class="legend-box level-3"></div>
+                <div class="legend-box level-4"></div>
+                <span>More</span>
+              </div>
+            </div>
+            <div class="heatmap-scroll-container">
+              <div class="heatmap-grid" id="globalHeatmapGrid"></div>
+            </div>
+            <div id="heatmapTooltip" class="custom-tooltip" style="display: none;"></div>
+          </div>
+
+          <div class="surface-panel panel-padded section-gap">
+            <div class="panel-head panel-head-wrap">
+              <h2 class="panel-title" id="globalActivityTitle">Monthly activity</h2>
+              <div class="underline-tabs underline-tabs-compact" id="globalActivityTabs">
+                <button type="button" class="u-tab active" data-range="monthly" onclick="app.setGlobalActivityRange('monthly')">Monthly</button>
+                <button type="button" class="u-tab" data-range="weekly" onclick="app.setGlobalActivityRange('weekly')">Weekly</button>
+                <button type="button" class="u-tab" data-range="daily" onclick="app.setGlobalActivityRange('daily')">Daily</button>
+              </div>
+            </div>
+            <div class="monthly-chart-container">
+              <canvas id="monthlyStackedChart"></canvas>
+            </div>
+          </div>
+
+          <div class="surface-panel panel-padded section-gap">
+            <div class="panel-head">
+              <h2 class="panel-title">Disciplines</h2>
+              <span class="panel-meta font-mono-num">All time</span>
+            </div>
+            <div class="breakdown-list" id="globalCategoryList"></div>
+          </div>
+        </section>
+
+        <section id="friendsView" class="view-panel">
+          <header class="page-header">
+            <div>
+              <p class="page-eyebrow font-mono-num" id="syncLastErrorText">Auto-syncs every 60s</p>
+              <h1 class="page-title font-display">Leaderboard</h1>
+            </div>
+            <div class="page-header-actions">
+              <div class="segmented-toggle" id="leaderboardScopeTabs">
+                <button type="button" class="seg-btn" data-scope="friends" onclick="app.setLeaderboardScope('friends')">Friends</button>
+                <button type="button" class="seg-btn active" data-scope="everyone" onclick="app.setLeaderboardScope('everyone')">Everyone</button>
+              </div>
+              <button type="button" class="btn-quiet" onclick="app.loadLeaderboard(true)">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                <span>Sync</span>
+              </button>
+            </div>
+          </header>
+
+          <div class="surface-panel panel-padded" id="friendsProfileCard">
+            <div class="panel-head">
+              <h2 class="panel-title">Your card</h2>
+              <span class="status-text-badge font-mono-num" id="syncStatusBadge">Syncing…</span>
+            </div>
+            <div class="profile-summary-row">
+              <div>
+                <div class="profile-name-line">
+                  <button type="button" class="profile-link-btn profile-display-name" id="profileDisplayName" onclick="app.openPublicProfile('self')">dev</button>
+                  <span id="profileEquippedTag"></span>
+                  <span id="profileMilestoneBadge"></span>
+                  <span class="mt-level-chip" id="profileLevelChip">1</span>
+                </div>
+                <div class="profile-meta-line font-mono-num" id="profileMetaLine">0h 00m this week · 0h 00m all-time</div>
+              </div>
+              <div class="profile-right-actions">
+                <button type="button" class="btn-quiet" onclick="app.openPublicProfile('self')">View profile</button>
+                <button type="button" class="friend-code-pill font-mono-num" onclick="app.copyFriendCode()" title="Click to copy FriendCode">
+                  <span class="friend-code-label">CODE</span>
+                  <strong id="profileFriendCode">TR-XXXX-XX</strong>
+                </button>
+              </div>
+            </div>
+            <div class="inline-profile-edit">
+              <input type="text" class="field" id="quickDisplayNameInput" placeholder="Change display name…">
+              <button type="button" class="btn-quiet" onclick="app.saveQuickProfile()">Update name</button>
+            </div>
+          </div>
+
+          <div class="surface-panel panel-padded section-gap" id="livePresenceCard">
+            <div class="panel-head">
+              <h2 class="panel-title">Live presence</h2>
+              <span class="panel-meta font-mono-num" id="onlineCountBadge">0 online</span>
+            </div>
+            <div class="presence-grid" id="onlinePresenceGrid"></div>
+          </div>
+
+          <div class="surface-panel panel-padded section-gap">
+            <div class="panel-head panel-head-wrap">
+              <div>
+                <h2 class="panel-title" id="leaderboardCardTitle">Global top 50</h2>
+                <p class="panel-sub font-mono-num" id="leaderboardSubLabel">Monday – Sunday reset board</p>
+              </div>
+              <div class="underline-tabs underline-tabs-compact" id="leaderboardTabs">
+                <button type="button" class="u-tab active" data-board="weekly" onclick="app.setLeaderboardTab('weekly')">Weekly</button>
+                <button type="button" class="u-tab" data-board="monthly" onclick="app.setLeaderboardTab('monthly')">Monthly</button>
+                <button type="button" class="u-tab" data-board="alltime" onclick="app.setLeaderboardTab('alltime')">All-time</button>
+              </div>
+            </div>
+
+            <div class="add-friend-bar" id="addFriendBar">
+              <input type="text" class="field" id="addFriendCodeInput" placeholder="FriendCode (e.g. TR-8F3K-92)">
+              <input type="text" class="field" id="addFriendAliasInput" placeholder="Nickname (optional)">
+              <button type="button" class="btn-ink" onclick="app.addFriend()">Add friend</button>
+            </div>
+
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width: 44px;">#</th>
+                    <th>Developer</th>
+                    <th style="width: 78px;">Level</th>
+                    <th id="leaderboardMetricHeader" style="width: 112px; text-align: right;">Weekly</th>
+                    <th style="width: 84px;"></th>
+                  </tr>
+                </thead>
+                <tbody id="leaderboardTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="publicProfileView" class="view-panel">
+          <div class="breadcrumb-bar" id="publicProfileNavBar" style="display: none;">
+            <button type="button" class="btn-bare" id="publicProfileBackBtn" onclick="app.switchView('friendsView')">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              <span>Back to leaderboard</span>
+            </button>
+            <div id="publicProfileOwnBtnWrap">
+              <button type="button" class="btn-quiet" onclick="app.openPublicProfile('self')">My profile</button>
+            </div>
+          </div>
+
+          <div class="profile-hero">
+            <div class="profile-hero-identity">
+              <div class="profile-avatar-circle" id="pubAvatarInitial">D</div>
+              <div class="profile-hero-text">
+                <p class="page-eyebrow font-mono-num" id="publicProfileHeading">Public profile</p>
+                <div class="profile-hero-name-row">
+                  <h1 class="page-title font-display" id="pubDisplayName">dev</h1>
+                  <span id="pubEquippedTagSlot"></span>
+                  <span id="pubMilestoneSlot"></span>
+                  <span class="mt-level-chip" id="pubLevelBadge">1</span>
+                </div>
+                <div class="profile-hero-meta font-mono-num">
+                  <span id="pubJoinedText">Joined —</span>
+                  <span>·</span>
+                  <span id="pubFriendCodeText">TR-XXXX-XX</span>
+                  <span id="pubLiveStatusDotWrap"></span>
+                </div>
+                <div class="profile-xp-bar-wrap">
+                  <div class="profile-xp-bar"><div class="profile-xp-fill" id="pubXpFill"></div></div>
+                  <span class="profile-xp-label font-mono-num" id="pubXpLabel">0%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi-item">
+              <div class="kpi-label">Total time</div>
+              <div class="kpi-value kpi-value-accent font-mono-num" id="pubTotalHours">0h 00m</div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-label">This month</div>
+              <div class="kpi-value font-mono-num" id="pubMonthHours">0h 00m</div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-label">This week</div>
+              <div class="kpi-value font-mono-num" id="pubWeekHours">0h 00m</div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-label">Streak</div>
+              <div class="kpi-value font-mono-num" id="pubStreakText">0d</div>
+              <div class="kpi-sub" id="pubStreakBestText">Best 0d</div>
+            </div>
+          </div>
+
+          <div class="editorial-section">
+            <div class="editorial-section-head">
+              <span class="editorial-section-title">Badges &amp; tags</span>
+            </div>
+            <div class="badges-showcase-grid" id="pubBadgesGrid"></div>
+          </div>
+
+          <div class="surface-panel panel-padded section-gap">
+            <div class="panel-head">
+              <h2 class="panel-title">365-day activity</h2>
+              <div class="heatmap-legend font-mono-num">
+                <span>Less</span>
+                <div class="legend-box level-0"></div>
+                <div class="legend-box level-1"></div>
+                <div class="legend-box level-2"></div>
+                <div class="legend-box level-3"></div>
+                <div class="legend-box level-4"></div>
+                <span>More</span>
+              </div>
+            </div>
+            <div class="heatmap-scroll-container">
+              <div class="heatmap-grid" id="pubHeatmapGrid"></div>
+            </div>
+            <div id="pubHeatmapTooltip" class="custom-tooltip" style="display: none;"></div>
+          </div>
+
+          <div class="analytics-two-col section-gap">
+            <div class="surface-panel panel-padded">
+              <div class="panel-head">
+                <h2 class="panel-title">Software usage</h2>
+                <span class="panel-meta font-mono-num">Cumulative</span>
+              </div>
+              <div class="software-list" id="pubSoftwareList"></div>
+            </div>
+            <div class="surface-panel panel-padded">
+              <div class="panel-head">
+                <h2 class="panel-title">Disciplines</h2>
+                <span class="panel-meta font-mono-num">Breakdown</span>
+              </div>
+              <div class="breakdown-list" id="pubCategoryList"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="appRulesView" class="view-panel">
+          <header class="page-header">
+            <div>
+              <p class="page-eyebrow font-mono-num">Tracking rules</p>
+              <h1 class="page-title font-display">App Rules</h1>
+            </div>
+            <button type="button" class="btn-ink" onclick="app.openAddRuleModal()">
+              <svg viewBox="0 0 24 24" width="13.5" height="13.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Add rule</span>
+            </button>
+          </header>
+
+          <div class="surface-panel panel-padded">
+            <div class="table-container">
+              <table class="data-table" id="rulesTable">
+                <thead>
+                  <tr>
+                    <th>Process</th>
+                    <th>Category</th>
+                    <th>Title keyword</th>
+                    <th style="width: 80px;"></th>
+                  </tr>
+                </thead>
+                <tbody id="rulesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="settingsView" class="view-panel">
+          <header class="page-header">
+            <div>
+              <p class="page-eyebrow font-mono-num">Preferences &amp; data</p>
+              <h1 class="page-title font-display">Settings</h1>
+            </div>
+          </header>
+
+          <div class="settings-stack">
+            <form id="settingsForm" onsubmit="app.saveSettings(event)" class="surface-panel panel-padded">
+              <div class="panel-head">
+                <h2 class="panel-title">Tracking &amp; profile</h2>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-row-text">
+                  <label for="settingsDisplayNameInput" class="settings-label">Display name</label>
+                  <p class="form-help">Shown on leaderboards and your public profile.</p>
+                </div>
+                <div class="settings-row-control">
+                  <input type="text" class="field" id="settingsDisplayNameInput" placeholder="Your nickname">
+                </div>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-row-text">
+                  <label for="idleTimeoutRange" class="settings-label">Idle timeout</label>
+                  <p class="form-help">Rolls back inactive time when there is no keyboard or mouse input.</p>
+                </div>
+                <div class="settings-row-control range-group">
+                  <input type="range" id="idleTimeoutRange" min="1" max="30" value="5" oninput="app.syncIdleRange(this.value)">
+                  <span class="range-display font-mono-num" id="idleRangeDisplay">5 min</span>
+                </div>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-row-text">
+                  <span class="settings-label">Browser dev keyword filter</span>
+                  <p class="form-help">Count browser focus only when tab titles mention dev keywords.</p>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="browserFilterCheck">
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-row-text">
+                  <span class="settings-label">Start with Windows</span>
+                  <p class="form-help">Launch TickRate quietly in the system tray on startup.</p>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="startWithWindowsCheck" checked>
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+
+              <div class="settings-row settings-row-last">
+                <div class="settings-row-text">
+                  <span class="settings-label">Appearance</span>
+                  <p class="form-help">Warm volcanic obsidian dark or archival paper light.</p>
+                </div>
+                <div class="segmented-toggle" id="settingsThemeToggle">
+                  <button type="button" class="seg-btn" data-theme="dark" onclick="app.setTheme('dark')">Dark</button>
+                  <button type="button" class="seg-btn" data-theme="light" onclick="app.setTheme('light')">Light</button>
+                </div>
+              </div>
+
+              <div class="settings-save-bar">
+                <button type="submit" class="btn-ink">Save settings</button>
+              </div>
+            </form>
+
+            <div class="surface-panel panel-padded">
+              <div class="panel-head">
+                <h2 class="panel-title">Updates</h2>
+                <span class="status-text-badge font-mono-num" id="settingsUpdateBadge">v1.0.0</span>
+              </div>
+              <p class="form-help" id="settingsUpdateDesc" style="margin-bottom: 14px;">TickRate checks GitHub Releases automatically and replaces only the executable—your data stays intact.</p>
+              <div class="update-progress-wrap" id="settingsUpdateProgressWrap" style="display: none;">
+                <div class="update-progress-bar"><div class="update-progress-fill" id="settingsUpdateProgressFill"></div></div>
+                <span class="font-mono-num" id="settingsUpdateProgressText" style="font-size: 11.5px; color: var(--ink-muted);">0%</span>
+              </div>
+              <div class="export-actions">
+                <button type="button" class="btn-quiet" id="checkUpdatesBtn" onclick="app.checkForUpdates(true)">Check for updates</button>
+                <button type="button" class="btn-ink" id="settingsInstallUpdateBtn" style="display: none;" onclick="app.installUpdate()">Update &amp; restart</button>
+              </div>
+              <div class="db-info-box">
+                <span class="info-label">Current version</span>
+                <code class="info-code font-mono-num" id="settingsCurrentVersion">v1.0.0</code>
+              </div>
+            </div>
+
+            <div class="surface-panel panel-padded">
+              <div class="panel-head">
+                <h2 class="panel-title">Backup &amp; export</h2>
+              </div>
+              <p class="form-help" style="margin-bottom: 16px;">Export your complete tracking history at any time. Local records are always preserved safely outside the app executable.</p>
+              <div class="export-actions">
+                <a href="/api/export/json" class="btn-quiet" download>Export JSON</a>
+                <a href="/api/export/csv" class="btn-quiet" download>Export CSV</a>
+              </div>
+              <div class="db-info-box">
+                <span class="info-label">Local SQLite database</span>
+                <code class="info-code font-mono-num">%LocalAppData%\TickRate\tracker.db</code>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+      <button type="button" class="mob-nav-btn active" data-view="projectsView" onclick="app.switchView('projectsView')">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Projects</span>
+      </button>
+      <button type="button" class="mob-nav-btn" data-view="friendsView" onclick="app.switchView('friendsView')">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        <span>Board</span>
+      </button>
+      <button type="button" class="mob-nav-btn" data-view="globalStatsView" onclick="app.switchView('globalStatsView')">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+        <span>Stats</span>
+      </button>
+      <button type="button" class="mob-nav-btn" data-view="publicProfileView" onclick="app.openPublicProfile('self')">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+        <span>Profile</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="modal-backdrop" id="trimModal" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title font-display">Trim session</h3>
+          <p class="modal-subtitle">Remove idle or accidental time from the end of this session.</p>
+        </div>
+        <button type="button" class="modal-close" onclick="app.closeModal('trimModal')" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="trimSessionId">
+        <div class="session-trim-info" id="trimSessionMeta"></div>
+        <div class="quick-shave-group">
+          <span class="quick-shave-label">Shave off end</span>
+          <div class="shave-buttons">
+            <button type="button" class="btn-quiet" onclick="app.setShaveMinutes(15)">−15m</button>
+            <button type="button" class="btn-quiet" onclick="app.setShaveMinutes(30)">−30m</button>
+            <button type="button" class="btn-quiet" onclick="app.setShaveMinutes(60)">−1h</button>
+            <button type="button" class="btn-quiet" onclick="app.setShaveMinutes(120)">−2h</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="trimMinutesInput">Or enter minutes</label>
+          <input type="number" class="field font-mono-num" id="trimMinutesInput" min="1" max="1440" placeholder="e.g. 45" oninput="app.updateTrimPreview()">
+        </div>
+        <div class="trim-preview-box font-mono-num" id="trimPreviewBox">
+          <span id="trimPreviewText">Adjust minutes above to preview</span>
+        </div>
+      </div>
+      <div class="modal-footer modal-footer-split">
+        <button type="button" class="btn-danger" onclick="app.deleteCurrentSession()">Delete</button>
+        <div class="modal-footer-right">
+          <button type="button" class="btn-quiet" onclick="app.closeModal('trimModal')">Cancel</button>
+          <button type="button" class="btn-ink" onclick="app.saveSessionTrim()">Apply trim</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="renameModal" style="display: none;">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title font-display">Rename project</h3>
+        </div>
+        <button type="button" class="modal-close" onclick="app.closeModal('renameModal')" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="renameProjectId">
+        <div class="form-group">
+          <label for="renameProjectInput">Display name</label>
+          <input type="text" class="field" id="renameProjectInput" placeholder="Enter new project name">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-quiet" onclick="app.closeModal('renameModal')">Cancel</button>
+        <button type="button" class="btn-ink" onclick="app.saveProjectRename()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="mergeModal" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title font-display">Merge projects</h3>
+          <p class="modal-subtitle" id="mergeTargetProjectText"></p>
+        </div>
+        <button type="button" class="modal-close" onclick="app.closeModal('mergeModal')" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="mergeTargetProjectId">
+        <div class="form-group">
+          <label for="mergeSourceSelect">Project to merge in</label>
+          <select class="field" id="mergeSourceSelect"></select>
+        </div>
+        <div class="alert-box alert-warning">
+          All sessions and logs from the selected project will be permanently moved into the target project.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-quiet" onclick="app.closeModal('mergeModal')">Cancel</button>
+        <button type="button" class="btn-ink" onclick="app.executeProjectMerge()">Confirm merge</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="addRuleModal" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title font-display">Add app rule</h3>
+          <p class="modal-subtitle">Categorize any executable automatically.</p>
+        </div>
+        <button type="button" class="modal-close" onclick="app.closeModal('addRuleModal')" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="preset-chips">
+          <span class="preset-label">Presets</span>
+          <button type="button" class="chip" onclick="app.fillRulePreset('UnrealEditor.exe', 'GameEditor')">Unreal</button>
+          <button type="button" class="chip" onclick="app.fillRulePreset('Godot.exe', 'GameEditor')">Godot</button>
+          <button type="button" class="chip" onclick="app.fillRulePreset('GameMaker.exe', 'GameEditor')">GameMaker</button>
+          <button type="button" class="chip" onclick="app.fillRulePreset('blender.exe', 'Art3D')">Blender</button>
+          <button type="button" class="chip" onclick="app.fillRulePreset('Aseprite.exe', 'Art3D')">Aseprite</button>
+          <button type="button" class="chip" onclick="app.fillRulePreset('Photoshop.exe', 'Art3D')">Photoshop</button>
+          <button type="button" class="chip" onclick="app.fillRulePreset('Code.exe', 'CodeIDE')">VS Code</button>
+          <button type="button" class="chip" onclick="app.fillRulePreset('rider64.exe', 'CodeIDE')">Rider</button>
+          <button type="button" class="chip" onclick="app.fillRulePreset('devenv.exe', 'CodeIDE')">Visual Studio</button>
+          <button type="button" class="chip" onclick="app.fillRulePreset('FMOD Studio.exe', 'Audio')">FMOD</button>
+          <button type="button" class="chip" onclick="app.fillRulePreset('Discord.exe', 'Ignored')">Discord</button>
+          <button type="button" class="chip" onclick="app.fillRulePreset('Spotify.exe', 'Ignored')">Spotify</button>
+        </div>
+        <div class="form-group">
+          <label for="ruleProcessInput">Process executable</label>
+          <input type="text" class="field font-mono-num" id="ruleProcessInput" placeholder="mytool.exe">
+        </div>
+        <div class="form-group">
+          <label for="ruleCategorySelect">Category</label>
+          <select class="field" id="ruleCategorySelect">
+            <option value="GameEditor">GameEditor</option>
+            <option value="CodeIDE">CodeIDE</option>
+            <option value="Art3D">Art3D</option>
+            <option value="Audio">Audio</option>
+            <option value="ResearchDocs">ResearchDocs</option>
+            <option value="Ignored">Ignored</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="ruleKeywordInput">Window title keyword (optional)</label>
+          <input type="text" class="field" id="ruleKeywordInput" placeholder="e.g. shader, documentation">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-quiet" onclick="app.closeModal('addRuleModal')">Cancel</button>
+        <button type="button" class="btn-ink" onclick="app.saveNewRule()">Save rule</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="bundleModal" style="display: none;">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title font-display" id="bundleModalTitle">Bundle into project</h3>
+          <p class="modal-subtitle">Select files from <strong id="bundleAppLabel"></strong> to group into a project.</p>
+        </div>
+        <button type="button" class="modal-close" onclick="app.closeModal('bundleModal')" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="bundleAppName">
+        <div class="form-group">
+          <div class="bundle-files-header">
+            <label>Files</label>
+            <button type="button" class="btn-bare" onclick="app.toggleAllBundleFiles()">Toggle all</button>
+          </div>
+          <div class="bundle-files-list" id="bundleFilesList"></div>
+        </div>
+        <div class="form-group">
+          <label>Destination</label>
+          <div class="segmented-toggle" style="width: fit-content;">
+            <button type="button" class="seg-btn active" id="bundleModeNewBtn" onclick="app.setBundleMode('new')">New project</button>
+            <button type="button" class="seg-btn" id="bundleModeExistingBtn" onclick="app.setBundleMode('existing')">Existing project</button>
+          </div>
+        </div>
+        <div class="form-group" id="bundleNewProjectGroup">
+          <label for="bundleNewProjectName">Custom project name</label>
+          <input type="text" class="field" id="bundleNewProjectName" placeholder="e.g. Sci-fi character pack">
+        </div>
+        <div class="form-group" id="bundleExistingProjectGroup" style="display: none;">
+          <label for="bundleExistingProjectSelect">Choose existing project</label>
+          <select class="field" id="bundleExistingProjectSelect"></select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-quiet" onclick="app.closeModal('bundleModal')">Cancel</button>
+        <button type="button" class="btn-ink" onclick="app.executeBundleFiles()">Bundle files</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="confirmModal" style="display: none;">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title font-display" id="confirmModalTitle">Confirm action</h3>
+        </div>
+        <button type="button" class="modal-close" onclick="app.closeModal('confirmModal')" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-message" id="confirmModalMessage"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-quiet" onclick="app.closeModal('confirmModal')">Cancel</button>
+        <button type="button" class="btn-danger" id="confirmModalConfirmBtn" onclick="app.submitConfirmModal()">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="app.js?v=6.3"></script>
+</body>
+</html>

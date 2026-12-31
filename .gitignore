@@ -1,0 +1,14 @@
+bin/
+obj/
+publish_out*/
+release_stage/
+.vs/
+*.user
+*.suo
+*.db
+*.db-wal
+*.db-shm
+TickRate.exe
+TickRate.zip
+AGENTS.md
+HANDOFF.md

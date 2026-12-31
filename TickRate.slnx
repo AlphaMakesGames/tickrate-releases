@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/TickRate.csproj" />
+  <Project Path="tests/TickRate.Tests.csproj" />
+</Solution>
