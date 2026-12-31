@@ -2,6 +2,8 @@
 
 Automatic Windows time tracker for game developers, programmers, and digital artists. Runs quietly in the system tray, opens a local dashboard at `http://localhost:5142`, and stores everything locally in SQLite.
 
+> Heads up: I built this for myself with help from AI. If you dislike AI or prefer not to use AI-assisted projects, feel free to skip it.
+
 ## Download
 
 Grab the latest `TickRate.exe` from the [Releases](https://github.com/AlphaMakesGames/tickrate-releases/releases/latest) page.
